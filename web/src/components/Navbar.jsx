@@ -36,6 +36,20 @@ function Navbar() {
           >
             Trust Checker
           </NavLink>
+
+          <NavLink
+            to="/credit"
+            className={({ isActive }) => (isActive ? 'active' : '')}
+          >
+            Credit Demo
+          </NavLink>
+
+          <NavLink
+            to="/documentation"
+            className={({ isActive }) => (isActive ? 'active' : '')}
+          >
+            Documentation
+          </NavLink>
         </div>
 
         <Link to="/trust-checker" className="nav-button">

@@ -1,0 +1,37 @@
+{
+  "1": {
+    "trustScore": 25,
+    "repaymentHistory": { "onTime": 2, "late": 1, "defaulted": 0 },
+    "currentDebt": 0,
+    "updatedAt": "2026-12-22T00:00:00.000Z",
+    "source": "demo-seed"
+  },
+  "10": {
+    "trustScore": 79,
+    "repaymentHistory": { "onTime": 6, "late": 0, "defaulted": 0 },
+    "currentDebt": 0,
+    "updatedAt": "2026-12-22T00:00:00.000Z",
+    "source": "demo-seed"
+  },
+  "20": {
+    "trustScore": 9,
+    "repaymentHistory": { "onTime": 0, "late": 0, "defaulted": 0 },
+    "currentDebt": 0,
+    "updatedAt": "2026-12-22T00:00:00.000Z",
+    "source": "demo-seed"
+  },
+  "101": {
+    "trustScore": 65,
+    "repaymentHistory": { "onTime": 0, "late": 0, "defaulted": 0 },
+    "currentDebt": 0,
+    "updatedAt": "2026-12-22T00:00:00.000Z",
+    "source": "demo-seed"
+  },
+  "102": {
+    "trustScore": 72,
+    "repaymentHistory": { "onTime": 4, "late": 0, "defaulted": 0 },
+    "currentDebt": 9.5,
+    "updatedAt": "2026-12-22T00:00:00.000Z",
+    "source": "demo-seed"
+  }
+}

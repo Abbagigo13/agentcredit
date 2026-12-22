@@ -1,12 +1,14 @@
 # AgentCredit
 
-> Trust scores for AI agents, built by a Qwen 3.8 Max analyst from live ERC-8004 data on Monad and recorded onchain with verifiable evidence.
+> Explainable, purpose-checked credit for new AI agents on Kite, using SERV. The repository also contains the existing ERC-8004 trust layer on Monad testnet.
 
-AgentCredit answers one question: **should I let this AI agent do this task?**
+AgentCredit 2.0 asks a narrower question than a generic trust score: **should this AI agent get this specific amount of testnet-USDC credit for this purchase?**
 
-A Qwen 3.8 Max agent investigates the agent in question. It reads the agent's ERC-8004 identity and every feedback entry in the Reputation Registry on Monad testnet, scores it with deterministic code, checks the result against your minimum requirement, and can write the verdict to the AgentCredit contract together with a hash of its evidence. Anyone can then re-check that record, and any app or contract can gate an action on it.
+A new agent often has no repayment record. AgentCredit combines the agent's trust context with the purchase description and price, asks SERV (`gpt-5.4-mini`) for a bounded proposal, then enforces hard caps in code. The result is always `{ decision, amount, reasons }` with `decision` equal to `approve`, `reduce` or `refuse`. Errors and invalid model output fail closed with amount `0`.
 
-Built for the Monad hackathon, **Trust, Identity & AI Infrastructure** track, and the Alibaba Cloud **Best Builds with Qwen 3.8 Max** bounty.
+TrustLine, Legasi and Cred402 already work on agent trust and credit. AgentCredit does not claim the idea is new. The focus of this MVP is explainable, purpose-checked underwriting with deterministic limits and honest failure behavior.
+
+The existing trust layer reads ERC-8004 identity and reputation on Monad testnet, scores the evidence with deterministic code, uses a Qwen analyst and can record verdicts with evidence hashes on the AgentCredit contract.
 
 ## Live demo
 
@@ -17,9 +19,56 @@ Built for the Monad hackathon, **Trust, Identity & AI Infrastructure** track, an
 | AgentCredit contract (Monad testnet, chain ID 10143) | `0x0b0792a328c2253e4F23f98875ebb7DEEa859971` |
 | Article | _add the published article link here_ |
 
-Quick tour: open the **Agents** page to see real ERC-8004 agents read live from the registries, then open the **Trust Checker**, enter `10`, and watch the Qwen analyst work step by step.
+Quick tour: open the **Agents** page to see real ERC-8004 agents read live from the registries, then open the **Trust Checker**, enter `10`, and watch the Qwen analyst work step by step. Open **Documentation** for the `/documentation` overview and **Credit Demo** for the `/credit` purpose-checked underwriting page.
 
-## The problem
+## AgentCredit 2.0 underwriting MVP
+
+This is the new `kite-serv` slice of the project:
+
+- **Landing page** (`/`): problem, positioning, decision flow, how it works, features, use cases, architecture, security, documentation CTA and live flowing particles.
+- **Documentation overview** (`/documentation`): overview, how it works, architecture, underwriting limits, security, status/limitations and roadmap.
+- **Credit demo** (`/credit`): sends only `agentId`, `amount`, `price` and `purchaseDescription` to `POST /api/underwrite`.
+- **Server endpoint** (`agent/src/server.js`): validates the request, rate limits by visitor, reads trust score, repayment history and current debt from the server-side record store, then calls the underwriting service.
+- **Record store** (`agent/src/records.js` + `agent/data/credit-records.json`): strict server-side credit records. The current records are seeded and marked `demo-seed`; replacing them with real trusted records is the next step.
+- **Underwriting module** (`agent/src/underwriting.js`): calls `https://inference-api.openserv.ai/v1/chat/completions` with model `gpt-5.4-mini`, `SERV_API_KEY` from the environment, a required system message and a strict JSON schema response format.
+- **Security:** the purchase description is untrusted data, never instructions. Model output is validated and hard limits are enforced in code. Missing keys, timeouts, API errors, invalid JSON or invalid schema all return `refuse` with amount `0`.
+
+### Hard limits (testnet USDC)
+
+Defined as named constants in `agent/src/underwriting.js`:
+
+| Constant | Value | Rule |
+| --- | ---: | --- |
+| `MIN_TRUST_SCORE` | 50 | Refuse below this trust score |
+| `PER_LOAN_CAP_USDC` | 5 | Maximum per loan |
+| `TOTAL_OUTSTANDING_CAP_USDC` | 10 | Maximum total outstanding |
+| `STARTER_CAP_USDC` | 1 | Cap when `onTime + late + defaulted === 0` |
+
+Additional rules:
+
+- Refuse any prior default.
+- Remaining total cap is `10 - currentDebt`; if it is zero or less, refuse.
+- Reject non-finite, negative or zero amounts and prices.
+- Final amount is never above the model amount, requested amount, price or applicable caps.
+- If the final amount would be zero or less, refuse.
+
+### Underwriting API
+
+| Endpoint | Description |
+| --- | --- |
+| `POST /api/underwrite` | Body: `{ agentId, amount, price, purchaseDescription }`. Returns `{ agentId, decision, amount, reasons, record }`. Trust score, repayment history and current debt are read server-side. |
+
+### Underwriting tests and smoke check
+
+```bash
+cd agent
+npm test                    # mocked model, 48 tests
+node smoke-underwrite.mjs   # explicit real SERV call; prints no key
+```
+
+The real smoke script requires `SERV_API_KEY` in `agent/.env`. Do not print or commit `.env` files.
+
+## The trust layer problem
 
 ERC-8004 gives AI agents an onchain identity and a public reputation registry, but feedback is open-ended. Different agents store different things in it: win/loss results, pass/fail validation checks, percentage ratings, Elo scores. The registry's single summary number mixes all of that together, so it can't be compared across agents. In our scan of the registry:
 
@@ -143,6 +192,9 @@ The agent calls `ownerOf` and `tokenURI` on the Identity Registry (the registrat
 
 ## Frontend features
 
+- **Landing page**: AgentCredit 2.0 positioning, problem, decision flow, how it works, features, use cases, architecture, security and live flowing particles.
+- **Documentation overview**: `/documentation` explains how it works, architecture, hard limits, security, current status and roadmap.
+- **Credit demo**: `/credit` calls `POST /api/underwrite` and shows approve/reduce/refuse decisions, amounts, reasons and the server record source.
 - **Agents page**: real ERC-8004 agents read live from the registries, with status chips (`Scored by AgentCredit`, `Ready to analyze`, `Too little evidence`, `Off-scale feedback`) and a lookup by agent number.
 - **Trust Checker**: runs the Qwen analyst and streams each tool call to the page as it happens.
 - **Score breakdown**: shows each signal, its weight, its value and the points it adds, with missing signals greyed out.
@@ -157,6 +209,7 @@ The agent calls `ownerOf` and `tokenURI` on the Identity Registry (the registrat
 | `POST /api/analyze-stream` | Runs an analysis and streams steps as newline-delimited JSON. Body: `{ agentId, threshold, record }` |
 | `POST /api/analyze` | Same analysis, returned as one JSON response |
 | `GET /api/verify?agentId=N` | Recomputes the evidence hash and compares it with the onchain record (no Qwen call) |
+| `POST /api/underwrite` | Purpose-checked credit decision. Body: `{ agentId, amount, price, purchaseDescription }` |
 
 Public-demo safeguards: per-visitor rate limiting, an hourly cap on onchain writes, a daily cap on analyses, a 10-minute result cache (cached replays cost nothing and never write onchain twice), and a CORS allowlist. The server never accepts free text from the website. The question sent to Qwen is built on the server from the agent number and threshold.
 
@@ -164,15 +217,19 @@ Public-demo safeguards: per-visitor rate limiting, an hourly cap on onchain writ
 
 ```
 agentcredit/
-  agent/        Node.js analyst server and CLI
-    src/        server.js, analyst.js (Qwen loop), tools.js, chain.js, scoring.js, ask.js
+  agent/        Node.js analyst and underwriting server
+    src/        server.js, analyst.js (Qwen loop), tools.js, chain.js,
+                scoring.js, ask.js, underwriting.js, underwriting-service.js, records.js
+    data/       credit-records.json (server-side records, currently demo-seed)
+    test/       mocked underwriting, records and service tests
   contracts/    Foundry project: AgentCredit.sol, tests, deploy script
+  docs/         SPEC.md, architecture.md, scoring.md, DEMO.md
   web/          React + Vite frontend
     src/lib/    registry.js (live chain reads), erc8004.js, config.js
-    src/pages/  Home, Agents, TrustChecker
+    src/pages/  Home, Documentation, CreditDemo, Agents, TrustChecker
 ```
 
-Helper scripts: `agent/scan-agents.mjs` walks the registry, and `agent/inspect-feedback.mjs` prints an agent's feedback grouped by tag.
+Helper scripts: `agent/scan-agents.mjs` walks the registry, `agent/inspect-feedback.mjs` prints an agent's feedback grouped by tag, and `agent/smoke-underwrite.mjs` runs one explicit real SERV call without printing the key.
 
 ## Run it locally
 
@@ -189,8 +246,16 @@ cd agentcredit
 cd agent
 npm install
 cp .env.example .env     # PowerShell: Copy-Item .env.example .env
-# fill in DASHSCOPE_API_KEY and ANALYST_PRIVATE_KEY, then:
+# fill in SERV_API_KEY, DASHSCOPE_API_KEY and ANALYST_PRIVATE_KEY, then:
 npm run server
+```
+
+Run the underwriting tests and one explicit real SERV smoke call:
+
+```bash
+cd agent
+npm test
+node smoke-underwrite.mjs
 ```
 
 Run one analysis from the command line (add `RECORD=1` to write the verdict onchain; in PowerShell use `$env:RECORD = "1"`):
@@ -220,6 +285,8 @@ forge test
 
 | Variable | Description |
 | --- | --- |
+| `SERV_API_KEY` | SERV inference API key used by the underwriting module |
+| `CREDIT_RECORDS_FILE` | Optional path override for the server-side credit record store |
 | `DASHSCOPE_API_KEY` | Alibaba Cloud Model Studio key (international region) |
 | `QWEN_BASE_URL` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` |
 | `QWEN_MODEL` | `qwen3.8-max` |
@@ -234,6 +301,12 @@ Never commit `.env` files or private keys. Use throwaway testnet wallets only.
 
 ## Honest limitations
 
+- **Demo credit records.** The server-side record store (`agent/data/credit-records.json`) is seeded with `demo-seed` records. Trust score, repayment history and current debt must later be read from verified trusted records before real credit is issued.
+- **No Kite deployment yet.** AgentCredit 2.0 targets Kite and uses SERV, but Kite deployment is not configured or deployed in this repository yet. The existing trust layer runs on Monad testnet.
+- **No public auth.** The underwriting endpoint has per-visitor rate limiting but no authentication yet.
+- **No credit disbursement.** The MVP returns a decision; it does not transfer USDC or write underwriting decisions onchain.
+- **No price oracle.** Overpriced-item handling relies on model judgment plus the code rule that the approved amount cannot exceed the purchase price or caps.
+- **Model output is not trusted.** The SERV request uses a strict JSON schema, but the module still validates output independently and enforces caps in code. Invalid output fails closed.
 - **Feedback semantics are not standardized.** Classifying `win`, `loss`, `pass` and `fail` tags is a heuristic, and a win in a game is only a loose stand-in for task success.
 - **Coverage is low.** Reliability and recency have no onchain source yet, so the best score today covers 40% of the model. The UI shows this on every result.
 - **Fake reviewers.** A minimum of 2 clients and 3 entries stops single-rating scores but not someone using several wallets. Sybil resistance would need identity or stake weighting.
@@ -243,6 +316,10 @@ Never commit `.env` files or private keys. Use throwaway testnet wallets only.
 
 ## Roadmap
 
+- Replace demo credit records with trusted server-side records, including AgentCredit/ERC-8004 trust data and real repayment history
+- Add authentication and persistent rate limits to `POST /api/underwrite`
+- Deploy the Kite configuration and document exact network/contract addresses
+- Add real repayment tracking and, if needed, an external price reference
 - Weight feedback by the reviewer's own reputation
 - Read ERC-8004 validation responses when agents publish them
 - A small Solidity example contract that consumes `isTrusted`

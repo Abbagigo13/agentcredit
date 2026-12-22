@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Search,
-  ShieldCheck,
   CheckCircle2,
   XCircle,
   ArrowRight,
@@ -201,10 +200,6 @@ function summarizeStep(step) {
       return r.name
         ? `Found "${r.name}", active: ${String(r.active)}`
         : 'Registered (registration file stored externally)';
-    case 'get_reputation':
-      return r.feedbackCount > 0
-        ? `${r.feedbackCount} feedback entries from ${r.clientCount} clients, summary ${r.summaryValue}`
-        : 'No reputation feedback found';
     case 'compute_trust_score':
       return r.score === null
         ? 'Not enough signals to score'
@@ -519,18 +514,6 @@ function Result({ result }) {
       </div>
     );
   }
-  if (result.type === 'loading') {
-    return (
-      <div className="result-card loading">
-        <Loader2 size={28} className="animate-spin" />
-        <div>
-          <h2>Analyzing Agent #{result.agentId}...</h2>
-          <p>Fetching onchain signals and calculating trust score.</p>
-        </div>
-      </div>
-    );
-  }
-
   if (result.type === 'error') {
     return (
       <div className="result-card rejected">
@@ -559,36 +542,7 @@ function Result({ result }) {
     return <LiveResult data={result.data} />;
   }
 
-  const approved = result.type === 'approved';
-
-  return (
-    <div className={`result-card ${approved ? 'approved' : 'rejected'}`}>
-      <div className="result-icon">
-        {approved ? <CheckCircle2 size={32} /> : <XCircle size={32} />}
-      </div>
-
-      <div className="result-content">
-        <span className="result-label">
-          {approved ? 'ACCESS APPROVED' : 'ACCESS REJECTED'}
-        </span>
-
-        <h2>{result.agent.name}</h2>
-
-        <p>
-          Trust score: <strong>{result.score}/100</strong>
-          {' · '}
-          Required: <strong>{result.required}/100</strong>
-        </p>
-
-        <div className="result-score">
-          <ShieldCheck size={16} />
-          {approved
-            ? 'Agent meets the required trust threshold.'
-            : 'Agent does not meet the required trust threshold.'}
-        </div>
-      </div>
-    </div>
-  );
+  return null;
 }
 
 export default TrustChecker;

@@ -6,7 +6,7 @@
     "scripts": {
     "start": "node src/server.js",
     "server": "node src/server.js",
-    "demo": "node src/agent.js"
+    "test": "node --test test/underwriting.test.mjs test/records.test.mjs test/underwriting-service.test.mjs"
   },
   "dependencies": {
     "dotenv": "^18.0.4",

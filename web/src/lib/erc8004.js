@@ -1,11 +1,6 @@
-import {
-  createPublicClient,
-  http,
-  getAddress,
-  isAddress,
-} from "viem";
+import { createPublicClient, http } from "viem";
 
-import { MONAD_TESTNET, ERC8004 } from "./config";
+import { MONAD_TESTNET } from "./config";
 
 const publicClient = createPublicClient({
   chain: {
@@ -18,7 +13,7 @@ const publicClient = createPublicClient({
       },
     },
   },
-    transport: http(MONAD_TESTNET.rpcUrl, {
+  transport: http(MONAD_TESTNET.rpcUrl, {
     batch: { batchSize: 10, wait: 20 },
     retryCount: 4,
     retryDelay: 800,
@@ -27,24 +22,4 @@ const publicClient = createPublicClient({
 
 export function getPublicClient() {
   return publicClient;
-}
-
-export function normalizeAddress(address) {
-  if (!address || !isAddress(address)) {
-    return null;
-  }
-
-  return getAddress(address);
-}
-
-export function getIdentityRegistryAddress() {
-  return ERC8004.identityRegistry;
-}
-
-export function getReputationRegistryAddress() {
-  return ERC8004.reputationRegistry;
-}
-
-export function buildAgentRegistryId(agentId) {
-  return `eip155:${MONAD_TESTNET.id}:${ERC8004.identityRegistry}:${agentId}`;
 }

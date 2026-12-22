@@ -2,6 +2,7 @@ import "dotenv/config";
 import http from "node:http";
 import { analyze } from "./analyst.js";
 import { verifyRecord } from "./tools.js";
+import { underwriteForAgent } from "./underwriting-service.js";
 
 const PORT = process.env.PORT || 8787;
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "http://localhost:5173")
@@ -104,7 +105,7 @@ function readBody(req) {
     let data = "";
     req.on("data", (chunk) => {
       data += chunk;
-      if (data.length > 2000) {
+      if (data.length > 12000) {
         reject(new Error("Body too large"));
         req.destroy();
       }
@@ -210,6 +211,54 @@ const server = http.createServer(async (req, res) => {
     }
   }
    
+
+  if (req.method === "POST" && req.url === "/api/underwrite") {
+    if (rateLimited(clientIp(req))) {
+      return send(res, 429, { error: "Too many requests, try again in a minute." }, origin);
+    }
+
+    let body;
+    try {
+      body = JSON.parse((await readBody(req)) || "{}");
+    } catch {
+      return send(res, 400, { error: "Invalid request body." }, origin);
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return send(res, 400, { error: "Request body must be an object." }, origin);
+    }
+
+    const agentId = Number(body.agentId);
+    const amount = body.amount;
+    const price = body.price;
+    const purchaseDescription = body.purchaseDescription;
+
+    if (!Number.isInteger(agentId) || agentId < 0) {
+      return send(res, 400, { error: "agentId must be a non-negative integer." }, origin);
+    }
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
+      return send(res, 400, { error: "amount must be a finite number greater than 0." }, origin);
+    }
+    if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
+      return send(res, 400, { error: "price must be a finite number greater than 0." }, origin);
+    }
+    if (typeof purchaseDescription !== "string" || purchaseDescription.trim().length === 0) {
+      return send(res, 400, { error: "purchaseDescription must be a non-empty string." }, origin);
+    }
+
+    try {
+      const result = await underwriteForAgent({
+        agentId,
+        amount,
+        price,
+        purchaseDescription,
+      });
+      return send(res, 200, result, origin);
+    } catch (err) {
+      console.error("underwrite failed:", err.message);
+      return send(res, 500, { error: "Underwriting failed. Please try again." }, origin);
+    }
+  }
 
     if (req.method === "GET" && req.url.startsWith("/api/verify")) {
     if (verifyLimited(clientIp(req))) {

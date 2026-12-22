@@ -10,6 +10,8 @@ import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Agents from './pages/Agents';
 import TrustChecker from './pages/TrustChecker';
+import Documentation from './pages/Documentation';
+import CreditDemo from './pages/CreditDemo';
  
 function AgentRedirect() {
   const { agentId } = useParams();
@@ -32,6 +34,8 @@ function App() {
           <Route path="/agents" element={<Agents />} />
                     <Route path="/agents/:agentId" element={<AgentRedirect />} />
           <Route path="/trust-checker" element={<TrustChecker />} />
+          <Route path="/credit" element={<CreditDemo />} />
+          <Route path="/documentation" element={<Documentation />} />
         </Routes>
       </div>
     </BrowserRouter>
