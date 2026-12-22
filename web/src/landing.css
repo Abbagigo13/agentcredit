@@ -944,3 +944,272 @@
     font-size: 50px;
   }
 }
+
+/* =========================================
+   CREDIT DEMO STATES, HISTORY AND ACCESSIBILITY
+========================================= */
+
+.credit-field-error {
+  display: block;
+  margin-top: 6px;
+  color: #fca5a5;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.credit-detail-label {
+  display: block;
+  color: #b0b0b0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.credit-amount-block {
+  margin-top: 22px;
+}
+
+.credit-amount-block .credit-amount {
+  margin-top: 8px;
+}
+
+.credit-reasons-block {
+  margin-top: 20px;
+}
+
+.credit-reasons-block .credit-reasons {
+  margin-top: 8px;
+}
+
+.credit-no-reasons {
+  margin-top: 8px;
+  color: #a3a3a3;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.credit-offline svg {
+  color: #fbbf24;
+}
+
+.credit-error-state svg {
+  color: #fca5a5;
+}
+
+.credit-history {
+  margin-top: 16px;
+  padding: 24px;
+  border-radius: 16px;
+}
+
+.credit-history-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.credit-history-head svg {
+  flex: none;
+  margin-top: 3px;
+  color: #a78bfa;
+}
+
+.credit-history-head h2 {
+  font-size: 20px;
+}
+
+.credit-history-head p {
+  margin-top: 4px;
+  color: #a3a3a3;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.credit-history-empty {
+  margin-top: 16px;
+  color: #a3a3a3;
+  font-size: 13px;
+}
+
+.credit-history-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.credit-history-item {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.credit-history-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.credit-history-top strong {
+  color: #f5f5f5;
+  font-size: 13px;
+}
+
+.credit-history-meta {
+  color: #a3a3a3;
+  font-size: 12px;
+}
+
+.credit-history-desc {
+  margin-top: 8px;
+  color: #b5b5b5;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.credit-history-reasons {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #a3a3a3;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.credit-history-reasons li::marker {
+  color: #a78bfa;
+}
+
+.gate-chip {
+  min-height: 36px;
+  padding: 8px 12px;
+}
+
+.footer-note,
+.footer-links,
+.credit-presets,
+.credit-presets,
+.credit-empty,
+.credit-record,
+.credit-amount span,
+.credit-unit,
+.docs-sidebar nav a {
+  color: #a3a3a3;
+}
+
+@media (max-width: 600px) {
+  .credit-page {
+    padding: 40px 0 60px;
+  }
+
+  .credit-presets {
+    justify-content: flex-start;
+  }
+
+  .credit-presets > span {
+    width: 100%;
+  }
+
+  .credit-form,
+  .credit-result-panel,
+  .credit-history {
+    padding: 20px;
+  }
+
+  .credit-amount strong {
+    font-size: 46px;
+  }
+
+  .credit-history-meta {
+    width: 100%;
+  }
+
+  .docs-layout {
+    gap: 22px;
+  }
+
+  .docs-sidebar {
+    padding: 18px;
+  }
+
+  .docs-sidebar nav {
+    gap: 6px;
+  }
+
+  .docs-sidebar nav a {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .docs-header {
+    padding-bottom: 28px;
+  }
+
+  .docs-header h1 {
+    font-size: 36px;
+  }
+
+  .docs-section {
+    padding: 28px 0;
+  }
+
+  .docs-steps {
+    padding-left: 18px;
+  }
+
+  .docs-cta {
+    padding: 18px;
+  }
+
+  .docs-table {
+    min-width: 520px;
+  }
+
+  .footer-inner {
+    gap: 18px;
+  }
+
+  .footer-links {
+    gap: 12px 18px;
+  }
+}
+
+@media (max-width: 400px) {
+  .landing-hero h1,
+  .docs-header h1,
+  .section-heading h2,
+  .checker-heading h1 {
+    font-size: 32px;
+  }
+
+  .decision-flow {
+    gap: 10px;
+  }
+
+  .flow-column {
+    padding: 14px;
+  }
+
+  .docs-sidebar nav a {
+    width: 100%;
+  }
+
+  .credit-amount strong {
+    font-size: 40px;
+  }
+
+  .credit-result-panel {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particle-field {
+    opacity: 0.35;
+  }
+}

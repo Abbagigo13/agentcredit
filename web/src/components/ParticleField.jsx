@@ -10,9 +10,8 @@ function ParticleField() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
 
     let width = 0;
     let height = 0;
@@ -101,6 +100,12 @@ function ParticleField() {
       }
     }
 
+    function handleMotionChange(event) {
+      reducedMotion = event.matches;
+      window.cancelAnimationFrame(frameId);
+      draw();
+    }
+
     resize();
     draw();
 
@@ -109,9 +114,11 @@ function ParticleField() {
       if (reducedMotion) draw();
     });
     observer.observe(canvas);
+    motionQuery.addEventListener('change', handleMotionChange);
 
     return () => {
       observer.disconnect();
+      motionQuery.removeEventListener('change', handleMotionChange);
       window.cancelAnimationFrame(frameId);
     };
   }, []);

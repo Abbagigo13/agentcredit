@@ -1,12 +1,35 @@
-import { Link, NavLink } from 'react-router-dom';
-import { ShieldCheck, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { ShieldCheck, Search, Menu, X } from 'lucide-react';
 
 function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setMenuOpen(false);
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [menuOpen]);
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
   return (
-    <nav className="navbar">
+    <nav className="navbar" aria-label="Primary">
       <div className="nav-inner">
-        <Link to="/" className="logo">
-          <div className="logo-icon">
+        <Link to="/" className="logo" onClick={closeMenu}>
+          <div className="logo-icon" aria-hidden="true">
             <ShieldCheck size={19} />
           </div>
 
@@ -15,9 +38,25 @@ function Navbar() {
           </span>
         </Link>
 
-        <div className="nav-links">
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+
+        <div
+          id="primary-navigation"
+          className={`nav-links${menuOpen ? ' open' : ''}`}
+        >
           <NavLink
             to="/"
+            end
+            onClick={closeMenu}
             className={({ isActive }) => (isActive ? 'active' : '')}
           >
             Home
@@ -25,6 +64,7 @@ function Navbar() {
 
           <NavLink
             to="/agents"
+            onClick={closeMenu}
             className={({ isActive }) => (isActive ? 'active' : '')}
           >
             Agents
@@ -32,6 +72,7 @@ function Navbar() {
 
           <NavLink
             to="/trust-checker"
+            onClick={closeMenu}
             className={({ isActive }) => (isActive ? 'active' : '')}
           >
             Trust Checker
@@ -39,6 +80,7 @@ function Navbar() {
 
           <NavLink
             to="/credit"
+            onClick={closeMenu}
             className={({ isActive }) => (isActive ? 'active' : '')}
           >
             Credit Demo
@@ -46,14 +88,15 @@ function Navbar() {
 
           <NavLink
             to="/documentation"
+            onClick={closeMenu}
             className={({ isActive }) => (isActive ? 'active' : '')}
           >
             Documentation
           </NavLink>
         </div>
 
-        <Link to="/trust-checker" className="nav-button">
-          <Search size={16} />
+        <Link to="/trust-checker" className="nav-button" onClick={closeMenu}>
+          <Search size={16} aria-hidden="true" />
           Check Agent
         </Link>
       </div>

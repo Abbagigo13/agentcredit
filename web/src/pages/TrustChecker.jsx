@@ -118,34 +118,40 @@ function TrustChecker() {
 
         <div className="checker-card glass">
           <div className="input-group">
-            <label>Agent ID</label>
+            <label htmlFor="trust-agent-id">Agent ID</label>
 
             <div className="input-wrapper">
-              <Search size={18} />
+              <Search size={18} aria-hidden="true" />
 
               <input
+                id="trust-agent-id"
                 value={agentId}
                 onChange={(event) => setAgentId(event.target.value)}
-                                placeholder="Try: 10"
+                placeholder="Try: 10"
+                inputMode="numeric"
+                autoComplete="off"
+                aria-describedby="trust-agent-hint"
               />
             </div>
 
-            <span className="input-hint">
-                            Enter an ERC-8004 agent number from the Agents page, for
-              example 10 or 20.
+            <span id="trust-agent-hint" className="input-hint">
+              Enter an ERC-8004 agent number from the Agents page, for example
+              10 or 20.
             </span>
           </div>
 
           <div className="input-group">
-            <label>Minimum Trust Score</label>
+            <label htmlFor="trust-threshold">Minimum Trust Score</label>
 
             <div className="threshold-input">
               <input
+                id="trust-threshold"
                 type="number"
                 min="0"
                 max="100"
                 value={threshold}
                 onChange={(event) => setThreshold(event.target.value)}
+                inputMode="numeric"
               />
 
               <span>/ 100</span>
@@ -167,22 +173,23 @@ function TrustChecker() {
             className="check-button"
             onClick={checkTrust}
             disabled={loading}
+            aria-busy={loading}
           >
             {loading ? (
               <>
                 Checking...
-                <Loader2 size={17} className="animate-spin" />
+                <Loader2 size={17} className="animate-spin" aria-hidden="true" />
               </>
             ) : (
               <>
                 Check Trust
-                <ArrowRight size={17} />
+                <ArrowRight size={17} aria-hidden="true" />
               </>
             )}
           </button>
         </div>
 
-        {result && <Result result={result} />}
+        <div aria-live="polite">{result && <Result result={result} />}</div>
       </div>
     </main>
   );
@@ -358,9 +365,11 @@ function VerifyRecord({ agentId }) {
   return (
     <div className="verify-box">
       <button
+        type="button"
         className="verify-button"
         onClick={verify}
         disabled={state.status === 'loading'}
+        aria-busy={state.status === 'loading'}
       >
         {state.status === 'loading' ? 'Verifying...' : 'Verify onchain record'}
       </button>

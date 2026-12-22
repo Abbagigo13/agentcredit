@@ -144,11 +144,17 @@ function Agents() {
           </div>
 
           <form className="search-box" onSubmit={handleLookup}>
-            <Search size={17} />
+            <Search size={17} aria-hidden="true" />
+            <label htmlFor="agent-lookup" className="sr-only">
+              Look up agent number
+            </label>
             <input
+              id="agent-lookup"
               placeholder="Look up agent number, e.g. 20"
               value={lookup}
               onChange={(event) => setLookup(event.target.value)}
+              inputMode="numeric"
+              autoComplete="off"
             />
           </form>
         </div>
@@ -285,6 +291,7 @@ function TrustGate({ scored }) {
           {scored.map((agent) => (
             <button
               key={agent.id}
+              type="button"
               className="gate-chip"
               onClick={() => setAgentId(String(agent.id))}
             >
@@ -294,11 +301,21 @@ function TrustGate({ scored }) {
         </div>
       )}
 
-      <button className="verify-button" onClick={run} disabled={state.status === 'loading'}>
+      <button
+        type="button"
+        className="verify-button"
+        onClick={run}
+        disabled={state.status === 'loading'}
+        aria-busy={state.status === 'loading'}
+      >
         {state.status === 'loading' ? 'Asking the contract...' : 'Run the gate'}
       </button>
 
-      {state.status === 'error' && <p className="verify-bad">{state.message}</p>}
+      {state.status === 'error' && (
+        <p className="verify-bad" role="alert">
+          {state.message}
+        </p>
+      )}
 
       {state.status === 'done' && state.open && (
         <p className="verify-good">
