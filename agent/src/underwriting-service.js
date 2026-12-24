@@ -4,7 +4,6 @@ import { getCreditRecord } from "./records.js";
 export async function underwriteForAgent(request, options = {}) {
   const agentId = request.agentId;
   const recordOptions = {};
-
   if (options.records !== undefined) recordOptions.records = options.records;
   if (options.file !== undefined) recordOptions.file = options.file;
 
@@ -24,7 +23,7 @@ export async function underwriteForAgent(request, options = {}) {
     {
       trustScore: record.trustScore,
       repaymentHistory: record.repaymentHistory,
-      currentDebt: record.currentDebt,
+      currentDebt: record.currentDebt + (options.extraDebt ?? 0),
       amount: request.amount,
       price: request.price,
       purchaseDescription: request.purchaseDescription,
@@ -35,9 +34,6 @@ export async function underwriteForAgent(request, options = {}) {
   return {
     agentId,
     ...result,
-    record: {
-      updatedAt: record.updatedAt,
-      source: record.source,
-    },
+    record: { updatedAt: record.updatedAt, source: record.source },
   };
 }

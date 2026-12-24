@@ -3,13 +3,22 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-    "scripts": {
+  "scripts": {
     "start": "node src/server.js",
     "server": "node src/server.js",
-    "test": "node --test test/underwriting.test.mjs test/records.test.mjs test/underwriting-service.test.mjs"
+    "merchant": "node src/merchant.js",
+    "preflight": "node scripts/verify-kite-x402.mjs",
+    "create-wallets": "node scripts/create-wallets.mjs",
+    "reconcile": "node scripts/reconcile-payment.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@x402/core": "2.35.0",
+    "@x402/evm": "2.35.0",
+    "@x402/express": "2.35.0",
+    "@x402/fetch": "2.35.0",
     "dotenv": "^18.0.4",
+    "express": "5.3.0",
     "openai": "^7.25.0",
     "viem": "^2.57.1"
   }

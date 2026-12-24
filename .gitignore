@@ -12,3 +12,5 @@ broadcast/
 .vscode/
 
 *.log
+agent/data/payments.json
+.qwen/
