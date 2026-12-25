@@ -4,7 +4,7 @@
 
 AgentCredit 2.0 asks a narrower question than a generic trust score: **should this AI agent get this specific amount of testnet-USDC credit for this purchase?**
 
-A new agent often has no repayment record. AgentCredit combines the agent's trust context with the purchase description and price, asks SERV (`gpt-5.4-mini`) for a bounded proposal, then enforces hard caps in code. The result is always `{ decision, amount, reasons }` with `decision` equal to `approve`, `reduce` or `refuse`. Errors and invalid model output fail closed with amount `0`.
+A new agent often has no repayment record. AgentCredit combines the agent's trust context with the purchase description and price, asks SERV (`SERV Graph`) for a bounded proposal, then enforces hard caps in code. The result is always `{ decision, amount, reasons }` with `decision` equal to `approve`, `reduce` or `refuse`. Errors and invalid model output fail closed with amount `0`.
 
 TrustLine, Legasi and Cred402 already work on agent trust and credit. AgentCredit does not claim the idea is new. The focus of this MVP is explainable, purpose-checked underwriting with deterministic limits and honest failure behavior.
 
@@ -30,7 +30,7 @@ This is the new `kite-serv` slice of the project:
 - **Credit demo** (`/credit`): sends only `agentId`, `amount`, `price` and `purchaseDescription` to `POST /api/underwrite`.
 - **Server endpoint** (`agent/src/server.js`): validates the request, rate limits by visitor, reads trust score, repayment history and current debt from the server-side record store, then calls the underwriting service.
 - **Record store** (`agent/src/records.js` + `agent/data/credit-records.json`): strict server-side credit records. The current records are seeded and marked `demo-seed`; replacing them with real trusted records is the next step.
-- **Underwriting module** (`agent/src/underwriting.js`): calls `https://inference-api.openserv.ai/v1/chat/completions` with model `gpt-5.4-mini`, `SERV_API_KEY` from the environment, a required system message and a strict JSON schema response format.
+- **Underwriting module** (`agent/src/underwriting.js`): calls `https://inference-api.openserv.ai/v1/chat/completions` with model `SERV Graph`, `SERV_API_KEY` from the environment, a required system message and a strict JSON schema response format.
 - **Security:** the purchase description is untrusted data, never instructions. Model output is validated and hard limits are enforced in code. Missing keys, timeouts, API errors, invalid JSON or invalid schema all return `refuse` with amount `0`.
 
 ### Hard limits (testnet USDC)

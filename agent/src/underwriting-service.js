@@ -1,5 +1,6 @@
 import { underwrite } from "./underwriting.js";
 import { getCreditRecord } from "./records.js";
+import { graphFetch } from "./serv-graph.js";
 
 export async function underwriteForAgent(request, options = {}) {
   const agentId = request.agentId;
@@ -19,6 +20,11 @@ export async function underwriteForAgent(request, options = {}) {
     };
   }
 
+  const graphId = options.graphId ?? process.env.SERV_GRAPH_ID;
+  const modelOptions = graphId
+    ? { ...options, fetchImpl: graphFetch(graphId, options.fetchImpl ?? globalThis.fetch) }
+    : options;
+
   const result = await underwrite(
     {
       trustScore: record.trustScore,
@@ -28,7 +34,7 @@ export async function underwriteForAgent(request, options = {}) {
       price: request.price,
       purchaseDescription: request.purchaseDescription,
     },
-    options
+    modelOptions
   );
 
   return {

@@ -5,7 +5,7 @@
 AgentCredit has two related layers:
 
 1. **Existing trust layer:** reads ERC-8004 identity and reputation on Monad testnet, scores the evidence with deterministic code, uses a Qwen analyst and can record verdicts with evidence hashes on the AgentCredit contract.
-2. **AgentCredit 2.0 underwriting MVP:** takes an agent's server-side credit record plus a specific purchase request, asks SERV (`gpt-5.4-mini`) for a bounded proposal, then enforces testnet-USDC limits in code.
+2. **AgentCredit 2.0 underwriting MVP:** takes an agent's server-side credit record plus a specific purchase request, asks SERV (`SERV Graph`) for a bounded proposal, then enforces testnet-USDC limits in code.
 
 ```text
 Existing trust layer
@@ -49,7 +49,7 @@ agent/src/underwriting.js
         |
         +--> SERV chat completions
         |    https://inference-api.openserv.ai/v1/chat/completions
-        |    model: gpt-5.4-mini
+        |    model: SERV Graph
         |    auth: SERV_API_KEY from environment
         |    response_format: strict JSON schema
         |

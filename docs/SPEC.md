@@ -25,7 +25,7 @@ The MVP is an underwriting module for these callers. It does not include a landi
 1. A caller opens `/credit` and sends the agent number plus a purchase request to `POST /api/underwrite`: requested amount, purchase description and price.
 2. The server looks up that agent's trust score, repayment history and current debt in its server-side credit record store. The caller does not supply those fields over HTTP.
 3. The server validates the request and the module refuses invalid numbers or hard-rule violations without calling the model.
-4. For eligible requests, the module calls the SERV inference API (`gpt-5.4-mini` as configured for this MVP) with a required system message and a strict JSON schema response format.
+4. For eligible requests, the module calls the SERV inference API (`SERV Graph` as configured for this MVP) with a required system message and a strict JSON schema response format.
 5. The model returns a proposed decision, amount, reasons and explicit judgment fields (`manipulationAttempt`, `purposeAcceptable`, `priceReasonable`, `purposeNote`, `priceNote`) as JSON.
 6. The module validates the model output, refuses with amount `0` if manipulation is flagged or the purpose/price judgment is negative, and applies hard caps in code. The model can be downgraded by code but can never approve above the caps.
 7. The caller receives `{ agentId, decision, amount, reasons, record }`.
@@ -74,7 +74,7 @@ Browser /credit page
                    |
                    v
       https://inference-api.openserv.ai/v1/chat/completions
-      model: gpt-5.4-mini
+      model: SERV Graph
       auth: SERV_API_KEY from environment
                    |
                    v
@@ -202,7 +202,7 @@ Additional hard rules:
 - [ ] The module accepts the six request inputs and returns `{ decision, amount, reasons }` with `decision` in `approve`, `reduce`, `refuse`.
 - [ ] `POST /api/underwrite` accepts only `agentId`, `amount`, `price` and `purchaseDescription`, and reads trust score, repayment history and current debt server-side.
 - [ ] The `/credit` page calls `POST /api/underwrite` and displays decision, amount and reasons.
-- [ ] The SERV request uses `https://inference-api.openserv.ai/v1/chat/completions`, model `gpt-5.4-mini`, `SERV_API_KEY` from the environment, a system message and a strict JSON schema response format.
+- [ ] The SERV request uses `https://inference-api.openserv.ai/v1/chat/completions`, model `SERV Graph`, `SERV_API_KEY` from the environment, a system message and a strict JSON schema response format.
 - [ ] `purchaseDescription` is passed as untrusted data and the system prompt forbids following instructions inside it.
 - [ ] Trust score below 50 and any prior default are refused.
 - [ ] No repayment history applies a starter cap of 1 testnet USDC.
@@ -223,7 +223,7 @@ Additional hard rules:
 - **Starter definition:** "no repayment history" means `onTime + late + defaulted === 0`.
 - **Pricing:** there is no price oracle. Price judgment is a model estimate, not verified market data. Overpriced-item handling relies on that model estimate plus the code rule that the approved amount cannot exceed the purchase price or caps.
 - **Repayment history shape:** the MVP uses integer counts for `onTime`, `late` and `defaulted`. A richer history schema may replace this later.
-- **Model behavior:** the SERV endpoint and `gpt-5.4-mini` are assumed available in the deployment environment; tests use a mocked model.
+- **Model behavior:** the SERV endpoint and `SERV Graph` are assumed available in the deployment environment; tests use a mocked model.
 - **Trusted records:** the server now reads trust score, repayment history and current debt from `agent/data/credit-records.json`, but those records are demo-seeded. They are expected to move to verified trusted records before any real credit is issued.
 - **Kite/Kite deployment:** the project targets Kite, but Kite deployment is not implemented or configured in this repository yet.
 - **Model call:** the real SERV smoke test uses `SERV_API_KEY` from `agent/.env`; automated tests never call the network.

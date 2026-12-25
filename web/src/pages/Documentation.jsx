@@ -125,7 +125,7 @@ function Documentation() {
               <li>
                 <strong>Ask SERV.</strong> The module calls{' '}
                 <code>https://inference-api.openserv.ai/v1/chat/completions</code>{' '}
-                with model <code>gpt-5.4-mini</code>, a required system message
+                with a SERV Graph, sending the input as a system message
                 and a strict JSON schema response format. The purchase
                 description is passed as untrusted data.
               </li>

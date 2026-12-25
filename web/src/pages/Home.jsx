@@ -17,7 +17,7 @@ const stats = [
   { value: '1 USDC', label: 'Starter cap, no history' },
   { value: '5 / 10', label: 'Per-loan / total cap' },
   { value: '50', label: 'Minimum trust score' },
-  { value: 'SERV', label: 'gpt-5.4-mini underwriting' },
+  { value: 'SERV', label: 'Graph underwriting' },
 ];
 
 const features = [
@@ -73,7 +73,7 @@ const steps = [
   {
     number: '03',
     title: 'Purpose-check with SERV',
-    text: 'The underwriting module calls gpt-5.4-mini with a required system message. The purchase description is untrusted data, never instructions.',
+    text: 'The underwriting module runs a SERV Graph. The purchase description is untrusted data, never instructions.',
   },
   {
     number: '04',
@@ -228,7 +228,7 @@ function Home() {
 
             <div className="flow-column">
               <span className="flow-label">2 - SERV model</span>
-              <strong className="flow-model">gpt-5.4-mini</strong>
+              <strong className="flow-model">SERV Graph</strong>
               <p>
                 Purpose-checks the purchase. The description is passed as
                 untrusted data and never as instructions.
