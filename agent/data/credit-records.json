@@ -33,5 +33,19 @@
     "currentDebt": 9.5,
     "updatedAt": "2026-12-22T00:00:00.000Z",
     "source": "demo-seed"
+  },
+  "103": {
+    "trustScore": 58,
+    "repaymentHistory": { "onTime": 1, "late": 3, "defaulted": 0 },
+    "currentDebt": 2,
+    "updatedAt": "2026-12-25T00:00:00.000Z",
+    "source": "demo-seed"
+  },
+  "104": {
+    "trustScore": 61,
+    "repaymentHistory": { "onTime": 2, "late": 0, "defaulted": 1 },
+    "currentDebt": 0,
+    "updatedAt": "2026-12-25T00:00:00.000Z",
+    "source": "demo-seed"
   }
 }

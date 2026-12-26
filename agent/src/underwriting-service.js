@@ -1,4 +1,4 @@
-import { underwrite } from "./underwriting.js";
+import { underwrite, LIMITS } from "./underwriting.js";
 import { getCreditRecord } from "./records.js";
 import { graphFetch } from "./serv-graph.js";
 
@@ -25,7 +25,7 @@ export async function underwriteForAgent(request, options = {}) {
     ? { ...options, fetchImpl: graphFetch(graphId, options.fetchImpl ?? globalThis.fetch) }
     : options;
 
-  const result = await underwrite(
+  let result = await underwrite(
     {
       trustScore: record.trustScore,
       repaymentHistory: record.repaymentHistory,
@@ -36,6 +36,19 @@ export async function underwriteForAgent(request, options = {}) {
     },
     modelOptions
   );
+
+  // Mostly-late payers get the small starter amount at most.
+  const { onTime, late } = record.repaymentHistory;
+  if (late > onTime && result.amount > LIMITS.STARTER_CAP_USDC) {
+    result = {
+      decision: "reduce",
+      amount: LIMITS.STARTER_CAP_USDC,
+      reasons: [
+        `More late than on-time repayments: capped at ${LIMITS.STARTER_CAP_USDC} testnet USDC.`,
+        `The purchase passed SERV's checks, but this rule lowered the amount from ${result.amount}.`,
+      ],
+    };
+  }
 
   return {
     agentId,

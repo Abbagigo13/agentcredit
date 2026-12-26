@@ -1,0 +1,69 @@
+.agent-stage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+@media (max-width: 720px) {
+  .agent-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.agent-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 12px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #f4f4f5;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.agent-card span { font-size: 12px; color: #a1a1aa; }
+.agent-card:hover, .agent-card:focus-visible { transform: translateY(-4px); border-color: var(--agent); }
+.agent-card.selected { border-color: var(--agent); box-shadow: 0 0 28px -8px var(--agent); }
+.agent-card .agent-bubble {
+  visibility: hidden;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #f4f4f5;
+  color: #111018;
+  font-weight: 600;
+}
+.agent-card .agent-bubble.show,
+.agent-card:hover .agent-bubble,
+.agent-card:focus-visible .agent-bubble { visibility: visible; animation: agent-pop 0.25s ease; }
+.agent-face { width: 84px; height: 84px; margin-top: 4px; animation: agent-float 4s ease-in-out infinite; }
+.agent-look { transform: translate(var(--look-x, 0px), var(--look-y, 0px)); transition: transform 0.12s; }
+.agent-eyes { transform-origin: 50px 48px; animation: agent-blink 5s infinite; }
+.agent-card.thinking .agent-light { animation: agent-pulse 0.6s infinite alternate; }
+.agent-card.approve .agent-face { animation: agent-jump 0.6s ease 2; }
+.agent-card.refuse .agent-face { animation: agent-shake 0.4s ease 2; }
+.agent-note { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 12px; color: #a1a1aa; }
+.agent-title { font-size: 14px; font-weight: 600; }
+
+/* A light travels around the decision panel while SERV is working. */
+@property --agent-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.credit-result-panel[aria-busy='true'] {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#0e0e12, #0e0e12) padding-box,
+    conic-gradient(from var(--agent-angle), transparent 55%, #8b7cf6, #4fd1c5, #f2766b, transparent) border-box;
+  animation: agent-orbit 1.5s linear infinite;
+}
+
+@keyframes agent-orbit { to { --agent-angle: 360deg; } }
+@keyframes agent-float { 50% { transform: translateY(-5px); } }
+@keyframes agent-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes agent-pulse { to { opacity: 0.2; } }
+@keyframes agent-jump { 50% { transform: translateY(-12px); } }
+@keyframes agent-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes agent-pop { from { transform: scale(0.8); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-card, .agent-card *, .credit-result-panel { animation: none !important; transition: none !important; }
+}
