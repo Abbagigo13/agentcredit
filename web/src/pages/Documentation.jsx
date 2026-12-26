@@ -241,6 +241,9 @@ function Documentation() {
                 1 USDC starter cap.
               </li>
               <li>
+                More late than on-time repayments caps the approval at 1 USDC.
+              </li>
+              <li>
                 Reject non-finite, negative or zero amounts and prices.
               </li>
               <li>

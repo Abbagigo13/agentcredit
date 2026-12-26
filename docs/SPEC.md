@@ -227,3 +227,7 @@ Additional hard rules:
 - **Trusted records:** the server now reads trust score, repayment history and current debt from `agent/data/credit-records.json`, but those records are demo-seeded. They are expected to move to verified trusted records before any real credit is issued.
 - **Kite/Kite deployment:** the project targets Kite, but Kite deployment is not implemented or configured in this repository yet.
 - **Model call:** the real SERV smoke test uses `SERV_API_KEY` from `agent/.env`; automated tests never call the network.
+
+## Late-payer cap
+
+If an agent has more late than on-time repayments, the server caps any approval at 1 testnet USDC. This rule runs in code, after the SERV decision.
